@@ -20,6 +20,11 @@ All notable changes to vefkit are listed here. The format follows
   check with a hint for each problem. Exit code `1` when a check fails. It
   changes nothing and accepts `--config` (#30).
 
+- A JSON Schema for `vefkit.config.json` (`schema/vefkit.config.schema.json`,
+  shipped in the package). `vefkit init` writes a `$schema` line that points to
+  it, so editors offer completion and inline errors. The line is optional and
+  vefkit never fetches the schema (#10).
+
 ### Changed
 
 - **Breaking:** some files are now hard excludes that no config can override:
