@@ -45,6 +45,8 @@ node /path/to/vefkit/dist/cli.js scan ~/Documents/some-notes   # the scan on its
 | `src/archive/run.ts` | the archive flow: plan, scan, copy, commit |
 | `test/` | `node:test` suites, one per module |
 | `docs/` | the README demo: `demo.tape` and `demo-setup.sh` re-record `demo.gif` |
+| `scripts/` | helpers for CI and releases; not part of the published package |
+| `docs/releasing.md` | how a version is published (maintainer) |
 
 ## Ground rules
 
