@@ -14,7 +14,9 @@ All notable changes to vefkit are listed here. The format follows
 - `vefkit scan [path...]` runs the secret rules on any folder or file, with no
   config file and no git repo. Same report as the archive block, `--exclude`
   can be repeated, exit code `1` on findings. Symlinks are never followed;
-  binary and unreadable files are reported as skipped.
+  binary and unreadable files are reported as skipped. Files that could not be
+  checked for secrets (a corrupt or oversized gzip) are listed by name, and the
+  run does not print "clean" while any file is unchecked.
 - `vefkit doctor` checks the setup before the first run: Node version, git,
   the config file, the archive repo and every source folder, one line per
   check with a hint for each problem. Exit code `1` when a check fails. It
@@ -46,6 +48,12 @@ All notable changes to vefkit are listed here. The format follows
 
 ### Security
 
+- Gzip files are scanned inside: `notes.md.gz` with a token in it blocks the
+  run like a plain file would. Unpacking stops at `archive.maxFileSize`; a
+  larger or corrupt gzip, and any binary file, is archived with a notice that
+  it was not scanned, listed in the run output (with `--verbose`, file by
+  file). Archive formats (`*.tar`, `*.tgz`, `*.bz2`, `*.xz`, `*.7z`, `*.rar`)
+  are now in the built-in excludes.
 - Release workflow for npm trusted publishing (GitHub OIDC): versions are
   published from GitHub Actions with no stored npm token, and npm attaches a
   provenance statement that links the package to the commit and workflow run
