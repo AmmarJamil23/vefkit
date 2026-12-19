@@ -18,6 +18,14 @@ All notable changes to vefkit are listed here. The format follows
 
 ### Changed
 
+- **Breaking:** some files are now hard excludes that no config can override:
+  `.git` entries (a folder *or* a worktree/submodule gitfile), `.env`/`.env.*`
+  (except `.env.example`), `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*` and
+  `id_ed25519*`. This is a breaking change for configs that used to re-include
+  a protected file with a `!` pattern (for example `!*.pem`): those configs now
+  fail with a config error instead of archiving the file. Protected files are
+  marked `protected` in verbose output. Hard excludes apply to `vefkit archive`
+  only; `vefkit scan` keeps looking at those files.
 - `vefkit archive` now stops with a configuration error (exit code `2`, was `3`)
   when none of the source folders exist. The message names the config file,
   lists the missing folders once, points out an unedited `vefkit init` starter
