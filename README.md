@@ -18,7 +18,7 @@ up. The catch is that session logs are exactly where API keys get pasted.
 ## 30-second quickstart
 
 ```bash
-npm install -g vefkit
+npm install -g @vefkhq/vefkit
 
 mkdir my-archive && cd my-archive && git init
 vefkit init                 # writes vefkit.config.json
@@ -34,7 +34,7 @@ vefkit archive              # copy, scan, commit
 ✓ commit 3f9a2c1  claude: sync 12 files (+12 ~0 -0)
 ```
 
-Add `--push` to push after the commit. Without installing: `npx vefkit archive --dry-run`.
+Add `--push` to push after the commit. Without installing: `npx @vefkhq/vefkit archive --dry-run`.
 
 ## Configuration
 
@@ -202,6 +202,8 @@ Thank you to everyone who has built vefkit.
 - [@sapeya-dev](https://github.com/sapeya-dev): Telegram bot token (#75) and Twilio API key SID (#63) secret rules
 - [@Divyanshgupta2580](https://github.com/Divyanshgupta2580): the `vefkit-allow-next-line` marker (#46)
 - [@2k5shubham](https://github.com/2k5shubham): the public roadmap board link (#45)
+
+If vefkit helped you, a star on GitHub helps other people find it.
 
 ## License
 

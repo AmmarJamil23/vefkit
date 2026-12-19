@@ -1,5 +1,5 @@
 {
-  "name": "vefkit",
+  "name": "@vefkhq/vefkit",
   "version": "0.1.0",
   "description": "One CLI for the chores around AI-assisted work. First command: archive your AI sessions and notes into git, with a secret scan in front of every commit.",
   "license": "MIT",
@@ -11,6 +11,7 @@
   },
   "bugs": "https://github.com/VefkHQ/vefkit/issues",
   "keywords": ["cli", "archive", "backup", "git", "secret-scan", "claude", "cursor", "codex", "ai"],
+  "publishConfig": { "access": "public" },
   "type": "module",
   "bin": {
     "vefkit": "dist/cli.js"

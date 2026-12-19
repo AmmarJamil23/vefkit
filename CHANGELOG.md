@@ -6,27 +6,7 @@ All notable changes to vefkit are listed here. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- Secret scan: detect Twilio API key SIDs (`twilio-key` rule).
-- Secret scan: detect Telegram bot tokens (`telegram-bot-token` rule).
-- `vefkit-allow-next-line` marker to suppress secret scan findings on the
-  following line only (without allowing its own line).
-- `archive.allowSecrets`: patterns for files that are archived without a secret
-  scan, for false positives in files you cannot edit. Each run lists the files
-  that skipped the scan.
-- `vefkit archive` prints a one-line breakdown of skipped files by reason
-  (most common first, at most four) unless `--verbose` is set.
-
-### Fixed
-
-- Archive copies normalise file modes: `0644` by default and `0600` for private
-  source files, so executable bits are never recorded in git.
-- Secret scan: UTF-16 files with a BOM are decoded instead of being skipped as
-  binary, a UTF-8 BOM is stripped, and lone `\r` line endings give the same
-  findings and line numbers as `\n`.
-
-## [0.1.0] - not yet published
+## [0.1.0] - 2026-12-19
 
 First version. One command, `vefkit archive`.
 
@@ -45,3 +25,20 @@ First version. One command, `vefkit archive`.
 - Mirror mode (default on) removes archive files whose source is gone.
 - `vefkit init` writes a starter `vefkit.config.json`.
 - Config as `vefkit.config.json`, `.mjs` or `.js`, with one top-level key per command.
+- Secret scan: detect Twilio API key SIDs (`twilio-key` rule).
+- Secret scan: detect Telegram bot tokens (`telegram-bot-token` rule).
+- `vefkit-allow-next-line` marker to suppress secret scan findings on the
+  following line only (without allowing its own line).
+- `archive.allowSecrets`: patterns for files that are archived without a secret
+  scan, for false positives in files you cannot edit. Each run lists the files
+  that skipped the scan.
+- `vefkit archive` prints a one-line breakdown of skipped files by reason
+  (most common first, at most four) unless `--verbose` is set.
+
+### Fixed
+
+- Archive copies normalise file modes: `0644` by default and `0600` for private
+  source files, so executable bits are never recorded in git.
+- Secret scan: UTF-16 files with a BOM are decoded instead of being skipped as
+  binary, a UTF-8 BOM is stripped, and lone `\r` line endings give the same
+  findings and line numbers as `\n`.
