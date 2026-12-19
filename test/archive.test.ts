@@ -130,6 +130,25 @@ test("a secret blocks the run before anything is copied, and says where it is", 
   assert.ok(!output.includes(FAKE_TOKEN), "the secret is never printed");
 });
 
+test("allowSecrets archives a matching file without scanning it, and says so", () => {
+  write(path.join(notes, "vendor-docs/api.md"), `example: ${FAKE_TOKEN}\n`);
+  write(path.join(notes, "deploy.md"), `token: ${FAKE_TOKEN}\n`);
+  config.allowSecrets = ["vendor-docs/**"];
+
+  // the allowlist covers only what it names
+  assert.equal(runArchive(config, {}, log).status, "blocked");
+  rmSync(path.join(notes, "deploy.md"));
+
+  lines = [];
+  const result = runArchive(config, {}, log);
+  assert.equal(result.status, "committed");
+  assert.deepEqual(result.allowed, ["notes/vendor-docs/api.md"]);
+  assert.ok(existsSync(path.join(repo, "notes/vendor-docs/api.md")));
+  assert.ok(lines.some((l) => l.includes("Secret scan skipped for 1 file (archive.allowSecrets)")));
+  // patterns are relative to each source root, so the same name elsewhere is still scanned
+  assert.deepEqual(result.secrets, []);
+});
+
 test("a secret that reached a target folder by hand is caught and unstaged", () => {
   runArchive(config, {}, log);
   // same size and content in source, so the plan sees nothing; only git does

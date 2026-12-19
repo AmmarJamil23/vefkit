@@ -24,6 +24,7 @@ test("parses a full archive config", () => {
       { from: "../notes", to: "./projects/notes" },
     ],
     exclude: ["*.log"],
+    allowSecrets: ["vendor-docs/**"],
     maxFileSize: "5MB",
     mirror: false,
   });
@@ -33,6 +34,7 @@ test("parses a full archive config", () => {
     { from: path.resolve(BASE, "../notes"), to: "projects/notes", area: "projects" },
   ]);
   assert.deepEqual(cfg.exclude, ["*.log"]);
+  assert.deepEqual(cfg.allowSecrets, ["vendor-docs/**"]);
   assert.equal(cfg.maxFileSize, 5 * 1024 * 1024);
   assert.equal(cfg.mirror, false);
 });
@@ -43,6 +45,7 @@ test("applies defaults: repo is the config folder, 10 MB, mirror on", () => {
   assert.equal(cfg.maxFileSize, 10 * 1024 * 1024);
   assert.equal(cfg.mirror, true);
   assert.deepEqual(cfg.exclude, []);
+  assert.deepEqual(cfg.allowSecrets, []);
 });
 
 test("rejects invalid configs with a message that names the field", () => {
@@ -61,6 +64,7 @@ test("rejects invalid configs with a message that names the field", () => {
     [{ sources: [{ from: "/a", to: ".git/hooks" }] }, /\.git/],
     [{ sources: [{ from: "/a", to: "a", area: "two words" }] }, /area/],
     [{ sources: [{ from: "/a", to: "a" }], exclude: "*.log" }, /archive\.exclude/],
+    [{ sources: [{ from: "/a", to: "a" }], allowSecrets: [1] }, /archive\.allowSecrets/],
     [{ sources: [{ from: "/a", to: "a" }], maxFileSize: "huge" }, /archive\.maxFileSize/],
     [{ sources: [{ from: "/a", to: "a" }], mirror: "yes" }, /archive\.mirror/],
     [{ sources: [{ from: "/a", to: "a" }], repo: 42 }, /archive\.repo/],

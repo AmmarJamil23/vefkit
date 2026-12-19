@@ -12,6 +12,7 @@ export const STARTER_CONFIG = {
       { from: "~/Documents/notes", to: "notes" },
     ],
     exclude: [],
+    allowSecrets: [],
     maxFileSize: "10MB",
     mirror: true,
   },

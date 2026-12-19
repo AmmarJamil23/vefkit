@@ -63,6 +63,7 @@ archive repo itself). Use `--config <path>` to point elsewhere.
 | `sources[].to` | required | Folder inside the archive repo. Must stay inside the repo. |
 | `sources[].area` | first segment of `to` | The `<area>` in the commit message. |
 | `exclude` | `[]` | Extra patterns, added to the built-in list below. |
+| `allowSecrets` | `[]` | Patterns for files that are archived without a secret scan. See below. |
 | `maxFileSize` | `10MB` | Larger files are skipped. |
 | `mirror` | `true` | Delete archive files whose source is gone (like `rsync --delete`). |
 
@@ -112,6 +113,17 @@ OpenAI keys, Google API keys, Slack tokens and webhooks, Stripe live keys, npm
 tokens, Twilio API key SIDs, JWTs, passwords inside URLs, and hard-coded
 `api_key = "…"` style assignments. Obvious placeholders (`your_api_key`,
 `<token>`, `xxxx…`) are ignored.
+
+When you cannot edit the file (generated exports, vendor docs full of example
+tokens), list it in `archive.allowSecrets`, with the same pattern syntax as
+`exclude`, relative to the source folder:
+
+```json
+{ "archive": { "allowSecrets": ["vendor-docs/**", "fixtures/fake-keys.md"] } }
+```
+
+Matching files are copied **without being scanned**, so keep the list narrow.
+Every run prints which files skipped the scan.
 
 This is a safety net, not a guarantee. It catches known token formats; it cannot
 know that a random-looking string in prose is your password. For repos that
