@@ -29,6 +29,8 @@ export interface ArchiveConfig {
   maxFileSize: number;
   /** remove files from the archive that no longer exist in the source */
   mirror: boolean;
+  /** patterns (relative to a source root) for files that skip the secret scan */
+  allowSecrets: string[];
 }
 
 export interface VefkitConfig {
@@ -129,6 +131,7 @@ export function parseArchiveConfig(raw: unknown, baseDir: string, home?: string)
     exclude: stringArray(raw.exclude, "archive.exclude"),
     maxFileSize,
     mirror: raw.mirror ?? true,
+    allowSecrets: stringArray(raw.allowSecrets, "archive.allowSecrets"),
   };
 }
 

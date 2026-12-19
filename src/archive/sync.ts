@@ -171,16 +171,39 @@ export function planArchive(config: ArchiveConfig): SourcePlan[] {
   });
 }
 
+export interface ScanResult {
+  secrets: FileFindings[];
+  /** repo-relative paths that skipped the scan because of `allowSecrets` */
+  allowed: string[];
+}
+
+/** Matches repo-relative paths against `archive.allowSecrets`. */
+export function createAllowMatcher(config: ArchiveConfig): (repoRel: string) => boolean {
+  if (config.allowSecrets.length === 0) return () => false;
+  const matcher = createExcludeMatcher(config.allowSecrets, []);
+  return (repoRel) => {
+    const source = config.sources.find((s) => repoRel.startsWith(`${s.to}/`));
+    return source !== undefined && matcher.match(repoRel.slice(source.to.length + 1), false) !== null;
+  };
+}
+
 /** Scans every file that is about to be added or changed. */
-export function scanPlan(plans: readonly SourcePlan[]): FileFindings[] {
-  const results: FileFindings[] = [];
+export function scanPlan(
+  plans: readonly SourcePlan[],
+  isAllowed: (repoRel: string) => boolean = () => false,
+): ScanResult {
+  const result: ScanResult = { secrets: [], allowed: [] };
   for (const plan of plans) {
     for (const file of [...plan.add, ...plan.modify]) {
+      if (isAllowed(file.rel)) {
+        result.allowed.push(file.rel);
+        continue;
+      }
       const findings = scanBuffer(readFileSync(file.src));
-      if (findings.length) results.push({ rel: file.rel, file: file.src, findings });
+      if (findings.length) result.secrets.push({ rel: file.rel, file: file.src, findings });
     }
   }
-  return results;
+  return result;
 }
 
 function pruneEmptyDirs(dir: string, stopAt: string): void {

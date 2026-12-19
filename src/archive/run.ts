@@ -3,7 +3,7 @@ import path from "node:path";
 import type { ArchiveConfig } from "../config.js";
 import * as git from "./git.js";
 import { scanBuffer } from "./secrets.js";
-import { applyPlan, planArchive, scanPlan, type FileFindings, type SourcePlan } from "./sync.js";
+import { applyPlan, createAllowMatcher, planArchive, scanPlan, type FileFindings, type SourcePlan } from "./sync.js";
 
 export interface ArchiveOptions {
   dryRun?: boolean;
@@ -19,6 +19,8 @@ export interface ArchiveResult {
   status: ArchiveStatus;
   plans: SourcePlan[];
   secrets: FileFindings[];
+  /** repo-relative paths that skipped the secret scan (`archive.allowSecrets`) */
+  allowed: string[];
   commit?: { hash: string; message: string };
   pushed: boolean;
 }
@@ -69,6 +71,7 @@ function printSecrets(log: Logger, secrets: readonly FileFindings[]): void {
   log("  Nothing was copied or committed. To fix it:");
   log("    - remove or rotate the secret in the source file, or");
   log(`    - add the file to "archive.exclude" in your config, or`);
+  log(`    - to archive it anyway, add the file to "archive.allowSecrets", or`);
   log(`    - if it is a false positive, put "vefkit-allow" on that line or "vefkit-allow-next-line" on the line above.`);
 }
 
@@ -102,7 +105,7 @@ export function runArchive(
   }
 
   const plans = planArchive(config);
-  const result: ArchiveResult = { status: "no-changes", plans, secrets: [], pushed: false };
+  const result: ArchiveResult = { status: "no-changes", plans, secrets: [], allowed: [], pushed: false };
   if (options.dryRun) log("Dry run: nothing will be copied, committed or pushed.");
   printPlans(log, plans, options.verbose ?? false);
 
@@ -111,7 +114,14 @@ export function runArchive(
   }
 
   // 1. Scan what is about to enter the archive, before a single byte is written.
-  result.secrets = scanPlan(plans);
+  const isAllowed = createAllowMatcher(config);
+  const scan = scanPlan(plans, isAllowed);
+  result.secrets = scan.secrets;
+  result.allowed = scan.allowed;
+  if (result.allowed.length) {
+    log(`! Secret scan skipped for ${plural(result.allowed.length, "file")} (archive.allowSecrets):`);
+    printList(log, "!", result.allowed, options.verbose ?? false);
+  }
   if (result.secrets.length) {
     printSecrets(log, result.secrets);
     result.status = "blocked";
@@ -134,7 +144,7 @@ export function runArchive(
   //    interrupted run, manual edits inside a target) gets scanned as well.
   const planned = new Set(plans.flatMap((p) => [...p.add, ...p.modify]).map((f) => f.rel));
   for (const change of staged) {
-    if (change.status === "D" || planned.has(change.path)) continue;
+    if (change.status === "D" || planned.has(change.path) || isAllowed(change.path)) continue;
     const file = path.join(config.repo, change.path);
     const findings = scanBuffer(readFileSync(file));
     if (findings.length) result.secrets.push({ rel: change.path, file, findings });
