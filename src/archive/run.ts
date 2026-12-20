@@ -101,7 +101,7 @@ function printSecrets(log: Logger, secrets: readonly FileFindings[], afterCopy: 
   const seenRotate = new Set<string>();
   for (const file of secrets) {
     log(`  ${file.file}`);
-    for (const f of file.findings) log(`    line ${f.line}: ${f.description} [${f.rule}]  ${f.preview}`);
+    for (const f of file.findings) log(`    line ${f.line}, col ${f.column}: ${f.description} [${f.rule}]  ${f.preview}`);
   }
   for (const file of secrets) {
     for (const f of file.findings) {
