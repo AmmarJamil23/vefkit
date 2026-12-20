@@ -36,6 +36,7 @@ interface Sample {
 function buildSamples(): Record<string, Sample> {
   const urlPassword = rep(MIXED, 16);
   const genericValue = rep(MIXED, 24);
+  const discordToken = rep(MIXED + "_-", 68);
   const raw: Record<string, { text: string; secret?: string }> = {
     "private-key": { text: `-----BEGIN ${"RSA"} PRIVATE KEY-----` },
     "aws-access-key": { text: "AKIA" + rep("Q7ZX2M4N", 16) },
@@ -53,6 +54,10 @@ function buildSamples(): Record<string, Sample> {
     "npm-token": { text: "npm" + "_" + rep(MIXED, 36) },
     "twilio-key": { text: "S" + "K" + rep("a1b2c3d4e5f6", 32) },
     "telegram-bot-token": { text: "123456789" + ":" + rep(MIXED + "_-", 35) },
+    "discord-webhook": {
+      text: "https://" + "discord.com" + "/api/webhooks/" + "123456789012345678/" + discordToken,
+      secret: discordToken,
+    },
     jwt: { text: "eyJ" + rep(MIXED, 20) + "." + "eyJ" + rep(MIXED, 30) + "." + rep(MIXED, 30) },
     "url-credentials": {
       text: "postgres" + "://" + "admin:" + urlPassword + "@" + "db.internal:5432/app",
