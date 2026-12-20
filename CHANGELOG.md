@@ -11,6 +11,9 @@ All notable changes to vefkit are listed here. The format follows
 - Secret scan now includes official vendor rotation/revocation links (`rotate`)
   on built-in provider rules, printed once per rule after findings in both
   `vefkit archive` and `vefkit scan` (#139).
+- `vefkit scan -` reads standard input (up to 10 MB) and scans it with the
+  secret rules, reporting findings under `(stdin)` (#131). Can be combined
+  with file and folder paths; prints a usage hint when stdin is a TTY.
 - `vefkit scan --gitignore` adds each scanned folder's root `.gitignore`
   patterns to that folder's excludes, counting those files as
   `ignored by .gitignore` in the skipped summary. It is off by default, since

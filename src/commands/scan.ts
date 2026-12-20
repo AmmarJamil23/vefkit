@@ -1,5 +1,6 @@
 import { lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import type { Readable } from "node:stream";
 import { parseArgs } from "node:util";
 import {
   createExcludeMatcher,
@@ -11,7 +12,7 @@ import {
   type ExcludeMatcher,
 } from "../archive/exclude.js";
 import { formatSkippedSummary } from "../archive/run.js";
-import { scanFile as scanBytes, type SecretFinding } from "../archive/secrets.js";
+import { scanBuffer, scanFile as scanBytes, type SecretFinding } from "../archive/secrets.js";
 import { walkSource, type SkippedEntry } from "../archive/sync.js";
 import { ConfigError, expandHome } from "../config.js";
 import type { Command } from "./types.js";
@@ -296,6 +297,21 @@ export function scanPaths(
   return result;
 }
 
+async function readStdinBounded(stream: Readable, maxBytes: number): Promise<Buffer | null> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for await (const chunk of stream) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as string | Uint8Array);
+    total += buf.length;
+    if (total > maxBytes) {
+      stream.destroy();
+      return null;
+    }
+    chunks.push(buf);
+  }
+  return Buffer.concat(chunks, total);
+}
+
 export const scanCommand: Command = {
   name: "scan",
   summary: "Run the secret rules on any folder or file; no config or git repo needed",
@@ -303,7 +319,8 @@ export const scanCommand: Command = {
 
 Scans folders and files for secrets with the same rules "vefkit archive" uses
 and reports file, line and rule with the value redacted. Nothing is written.
-Without a path the current folder is scanned.
+Without a path the current folder is scanned. Use "-" to scan standard input
+(up to 10 MB); it can be combined with other paths.
 
 Folders are walked with the noise excludes (.git, node_modules, build output,
 media, archives) and files over 10 MB are skipped. .env files, key files,
@@ -336,7 +353,7 @@ Options:
 
 Exit codes: 0 clean, 1 secrets found, 2 usage error.`,
 
-  async run({ argv, cwd, log }) {
+  async run({ argv, cwd, log, stdin = process.stdin }) {
     const { values, positionals } = parseArgs({
       args: argv,
       allowPositionals: true,
@@ -353,21 +370,46 @@ Exit codes: 0 clean, 1 secrets found, 2 usage error.`,
       return 0;
     }
 
+    const targets = positionals.length ? positionals : ["."];
+    const readStdin = targets.includes("-");
+    const fileTargets = targets.filter((t) => t !== "-");
+
+    let stdinBuf: Buffer | null = null;
+    if (readStdin) {
+      if (stdin.isTTY) {
+        log("Usage: pipe input into `vefkit scan -` (nothing received on standard input).");
+        return 2;
+      }
+      stdinBuf = await readStdinBounded(stdin, MAX_FILE_SIZE);
+      if (stdinBuf === null) {
+        log(`✗ Secret scan: standard input exceeds the ${formatSize(MAX_FILE_SIZE)} limit.`);
+        return 2;
+      }
+    }
+
     const unsupported: { where: string; pattern: string }[] = [];
     const notices: { where: string; reason: string }[] = [];
-    const result = scanPaths(
-      positionals.length ? positionals : ["."],
-      cwd,
-      values.exclude ?? [],
-      values["as-archive"] ?? false,
-      values.gitignore === true,
-      (where, pattern) => {
-        unsupported.push({ where, pattern });
-      },
-      (where, reason) => {
-        notices.push({ where, reason });
-      },
-    );
+    const result: ScanResult = fileTargets.length
+      ? scanPaths(
+          fileTargets,
+          cwd,
+          values.exclude ?? [],
+          values["as-archive"] ?? false,
+          values.gitignore === true,
+          (where, pattern) => {
+            unsupported.push({ where, pattern });
+          },
+          (where, reason) => {
+            notices.push({ where, reason });
+          },
+        )
+      : { scanned: 0, skipped: [], secrets: [], unscanned: [] };
+
+    if (stdinBuf !== null) {
+      const findings = scanBuffer(stdinBuf);
+      result.scanned++;
+      if (findings.length) result.secrets.unshift({ file: "(stdin)", findings });
+    }
     const counts = `${plural(result.scanned, "file")} scanned, ${result.skipped.length} skipped`;
 
     if (result.secrets.length) {

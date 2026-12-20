@@ -1,8 +1,12 @@
+import type { Readable } from "node:stream";
+
 export interface CommandContext {
   /** arguments after the command name */
   argv: string[];
   cwd: string;
   log: (line: string) => void;
+  /** optional readable stream for commands that read stdin (default: `process.stdin`) */
+  stdin?: Readable & { isTTY?: boolean };
 }
 
 export interface Command {

@@ -3,6 +3,7 @@ import { chmodSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "n
 import { gzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { test } from "node:test";
 import { commands } from "../src/commands/index.js";
 import { MAX_GITIGNORE_SIZE, parseGitignore, scanCommand, scanPaths } from "../src/commands/scan.js";
@@ -27,9 +28,13 @@ function fixture(): string {
   return dir;
 }
 
-async function run(cwd: string, argv: string[] = []): Promise<{ code: number; lines: string[] }> {
+async function run(
+  cwd: string,
+  argv: string[] = [],
+  stdin?: Readable & { isTTY?: boolean },
+): Promise<{ code: number; lines: string[] }> {
   const lines: string[] = [];
-  const code = await scanCommand.run({ argv, cwd, log: (line) => lines.push(line) });
+  const code = await scanCommand.run({ argv, cwd, log: (line) => lines.push(line), stdin });
   return { code, lines };
 }
 
@@ -556,4 +561,45 @@ test("an unreadable .gitignore is reported and not treated as empty", { skip: no
   } finally {
     chmodSync(gitignore, 0o644);
   }
+});
+
+test("scan - finds a secret on stdin and names (stdin)", async () => {
+  const dir = fixture();
+  const stdin = Readable.from([`line 1\n`, `token: ${FAKE_TOKEN}\n`]);
+  const { code, lines } = await run(dir, ["-"], stdin);
+  assert.equal(code, 1);
+  assert.ok(lines.some((l) => l.includes("(stdin)")), lines.join("\n"));
+  assert.ok(lines.some((l) => l.includes("line 2:") && l.includes("[github-token]")), lines.join("\n"));
+});
+
+test("scan - exits 0 with 1 file scanned on clean stdin", async () => {
+  const dir = fixture();
+  const stdin = Readable.from(["just ordinary text\n"]);
+  const { code, lines } = await run(dir, ["-"], stdin);
+  assert.equal(code, 0);
+  assert.ok(lines.some((l) => l.includes("clean") && l.includes("1 file scanned")), lines.join("\n"));
+});
+
+test("scan - honours vefkit-allow on stdin", async () => {
+  const dir = fixture();
+  const stdin = Readable.from([`token: ${FAKE_TOKEN}  # vefkit-allow\n`]);
+  const { code } = await run(dir, ["-"], stdin);
+  assert.equal(code, 0);
+});
+
+test("scan - refuses stdin over the 10 MB limit with exit code 2", async () => {
+  const dir = fixture();
+  const chunk = Buffer.alloc(1024 * 1024, "a");
+  const stdin = Readable.from(Array.from({ length: 11 }, () => chunk));
+  const { code, lines } = await run(dir, ["-"], stdin);
+  assert.equal(code, 2);
+  assert.ok(lines.some((l) => l.includes("10 MB")), lines.join("\n"));
+});
+
+test("scan - prints a usage hint instead of waiting on a TTY", async () => {
+  const dir = fixture();
+  const stdin = Object.assign(Readable.from([]), { isTTY: true });
+  const { code, lines } = await run(dir, ["-"], stdin);
+  assert.equal(code, 2);
+  assert.ok(lines.some((l) => l.includes("pipe input")), lines.join("\n"));
 });
