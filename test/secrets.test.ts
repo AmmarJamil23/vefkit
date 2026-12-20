@@ -20,6 +20,8 @@ const samples: Record<string, string> = {
   "npm-token": "npm" + "_" + rep(MIXED, 36),
   "twilio-key": "S" + "K" + rep("a1b2c3d4e5f6", 32),
   "telegram-bot-token": "123456789" + ":" + rep(MIXED + "_-", 35),
+  "discord-webhook":
+    "https://" + "discord.com" + "/api/webhooks/" + "123456789012345678/" + rep(MIXED + "_-", 68),
   jwt: "eyJ" + rep(MIXED, 20) + "." + "eyJ" + rep(MIXED, 30) + "." + rep(MIXED, 30),
 };
 
@@ -65,6 +67,9 @@ test("ignores placeholders and prose", () => {
     `standup at 12:34:56 sharp`,
     `connect to localhost:8080 for the dev server`,
     `order 123456789:${rep(MIXED, 20)} shipped`,
+    `https://discord.com/api/webhooks/`,
+    `https://discord.com/api/webhooks/123456789012345678/`,
+    `https://discord.com/api/webhooks/<id>/<token>`,
   ].join("\n");
   assert.deepEqual(scanText(clean), []);
 });

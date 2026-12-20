@@ -8,6 +8,8 @@ All notable changes to vefkit are listed here. The format follows
 
 ### Added
 
+- Secret scan now detects Discord webhook URLs (`discord-webhook`), redacting
+  only the token portion (#100).
 - `vefkit init <folder>...` writes a config with those folders as sources, so
   `vefkit archive --dry-run` works right after it. Folders inside the home
   directory are written as `~/...`. Without arguments `init` behaves as before.
