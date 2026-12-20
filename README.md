@@ -290,23 +290,16 @@ work in the archive repo is left alone.
 `CLAUDE.md`, skills and `.mcp.json`. See [ROADMAP.md](ROADMAP.md) and the
 live [public roadmap board](https://github.com/orgs/VefkHQ/projects/2).
 
-## First contribution?
+## Contributing
 
 First-time contributors are welcome, and you will get help in the issue thread.
 
-- Pick from the [`good first issue`](https://github.com/VefkHQ/vefkit/labels/good%20first%20issue)
-  list, read [CONTRIBUTING.md](CONTRIBUTING.md), or browse the
-  [roadmap board](https://github.com/orgs/VefkHQ/projects/2).
+- Start with [#115](https://github.com/VefkHQ/vefkit/issues/115), pick a free
+  [`good first issue`](https://github.com/VefkHQ/vefkit/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee),
+  or browse the [roadmap board](https://github.com/orgs/VefkHQ/projects/2).
 - To claim an issue, comment on it and mention the maintainer; you get assigned.
-- A good first issue is sized for an afternoon and names the files to touch.
-- Setup is three commands: `npm install`, `npm test`, `npm run build`.
-
-## Contributing
-
-Issues labelled [`good first issue`](https://github.com/VefkHQ/vefkit/labels/good%20first%20issue)
-are sized for an afternoon. Setup, commit style and the PR flow are in
-[CONTRIBUTING.md](CONTRIBUTING.md); questions go to
-[Discussions](https://github.com/VefkHQ/vefkit/discussions).
+- Setup, commit style and the PR flow are in [CONTRIBUTING.md](CONTRIBUTING.md);
+  questions go to [Discussions](https://github.com/VefkHQ/vefkit/discussions).
 
 ```bash
 npm install
