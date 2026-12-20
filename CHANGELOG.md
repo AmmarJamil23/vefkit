@@ -65,6 +65,11 @@ All notable changes to vefkit are listed here. The format follows
   lists the missing folders once, points out an unedited `vefkit init` starter
   config and says what to edit. No git command runs in that case.
 
+### Fixed
+
+- Unknown keys in `archive` and `archive.sources[]` are now a config error with
+  a `did you mean` hint, instead of being silently ignored.
+
 ### Security
 
 - **Breaking:** `.npmrc`, `.netrc`, `*.keystore` and `.ssh` are now hard excludes,

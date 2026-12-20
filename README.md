@@ -87,6 +87,9 @@ archive repo itself). Use `--config <path>` to point elsewhere.
 | `maxFileSize` | `10MB` | Larger files are skipped. |
 | `mirror` | `true` | Delete archive files whose source is gone (like `rsync --delete`). |
 
+Unknown keys inside `archive` or a `sources[]` entry are rejected with a
+`did you mean` hint, so a typo like `exlude` cannot silently turn a rule off.
+
 The `$schema` line is optional. `vefkit init` writes it, and editors that
 understand JSON Schema (VS Code, JetBrains, Zed) use it for completion and
 inline errors while you type. vefkit itself never fetches it; the same file
