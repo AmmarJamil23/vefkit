@@ -98,9 +98,18 @@ function printSecrets(log: Logger, secrets: readonly FileFindings[], afterCopy: 
   const total = secrets.reduce((n, f) => n + f.findings.length, 0);
   log("");
   log(`✗ Secret scan blocked the commit: ${plural(total, "finding")} in ${plural(secrets.length, "file")}.`);
+  const seenRotate = new Set<string>();
   for (const file of secrets) {
     log(`  ${file.file}`);
     for (const f of file.findings) log(`    line ${f.line}: ${f.description} [${f.rule}]  ${f.preview}`);
+  }
+  for (const file of secrets) {
+    for (const f of file.findings) {
+      if (f.rotate && !seenRotate.has(f.rule)) {
+        seenRotate.add(f.rule);
+        log(`    rotate ${f.description}: ${f.rotate}`);
+      }
+    }
   }
   log("");
   if (afterCopy) {
