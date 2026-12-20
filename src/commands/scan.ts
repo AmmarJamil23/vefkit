@@ -373,9 +373,18 @@ Exit codes: 0 clean, 1 secrets found, 2 usage error.`,
     if (result.secrets.length) {
       const total = result.secrets.reduce((n, f) => n + f.findings.length, 0);
       log(`✗ Secret scan: ${plural(total, "finding")} in ${plural(result.secrets.length, "file")}. ${counts}.`);
+      const seenRotate = new Set<string>();
       for (const file of result.secrets) {
         log(`  ${file.file}`);
         for (const f of file.findings) log(`    line ${f.line}: ${f.description} [${f.rule}]  ${f.preview}`);
+      }
+      for (const file of result.secrets) {
+        for (const f of file.findings) {
+          if (f.rotate && !seenRotate.has(f.rule)) {
+            seenRotate.add(f.rule);
+            log(`    rotate ${f.description}: ${f.rotate}`);
+          }
+        }
       }
     } else if (result.unscanned.length) {
       // "clean" would hide the files that were never checked
