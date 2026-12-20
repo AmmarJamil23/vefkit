@@ -60,6 +60,12 @@ export const SECRET_RULES: readonly SecretRule[] = [
     regex: /https:\/\/hooks\.slack\.com\/services\/T[A-Za-z0-9]+\/B[A-Za-z0-9]+\/[A-Za-z0-9]+/g,
   },
   {
+    id: "discord-webhook",
+    description: "Discord webhook URL",
+    regex: /https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d{17,20}\/([A-Za-z0-9_-]{60,70})(?![A-Za-z0-9_-])/g,
+    group: 1,
+  },
+  {
     id: "stripe-key",
     description: "Stripe live key",
     regex: /\b(?:sk|rk)_live_[A-Za-z0-9]{20,}\b/g,
