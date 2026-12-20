@@ -21,6 +21,9 @@ npm run build     # emits dist/
 node dist/cli.js --help
 ```
 
+The repo ships an `.editorconfig`, and line endings are LF on every platform,
+so please don't let git convert them to CRLF.
+
 To try your build against real folders without touching anything, make a
 scratch archive repo, point `init` at a folder that exists, and use `--dry-run`:
 
