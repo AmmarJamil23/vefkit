@@ -136,9 +136,22 @@ so a folder holding a private key cannot report clean.
 The protected patterns are:
 
 - any entry named `.git` — a folder *or* a worktree/submodule gitfile
+- any entry named `.ssh` — a folder *or* a file
 - `.env` and `.env.*`, except `.env.example`
-- `*.pem`, `*.key`, `*.p12`, `*.pfx`
+- `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.keystore`
 - `id_rsa*`, `id_ed25519*`
+- `.npmrc`, `.netrc`
+
+A source whose path contains a `.git` or `.ssh` folder **at any depth** is a
+config error: `~/.ssh/keys` and `repo/.git/hooks` are refused as well as a root
+named `.git` or `.ssh`. vefkit never walks git internals or SSH metadata as an
+archive source, even though those folders are also excluded when they appear
+*below* a root. On Windows, `.git.` and `.git ` (trailing dot or space) are
+treated as `.git`, both for entries and for source paths.
+
+Ordinary `exclude` patterns are matched literally, so on Linux `notes.` is not
+the same name as `notes`; the trailing-dot/space handling applies only to
+protected names.
 
 ### What gets copied
 

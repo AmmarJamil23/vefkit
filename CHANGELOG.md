@@ -51,6 +51,12 @@ All notable changes to vefkit are listed here. The format follows
 
 ### Security
 
+- **Breaking:** `.npmrc`, `.netrc`, `*.keystore` and `.ssh` are now hard excludes,
+  so a `!` pattern in `archive.exclude` can no longer re-include them. A source
+  whose path contains a `.git` or `.ssh` folder at any depth is a config error,
+  and on Windows the names `.git.` and `.git ` (trailing dot/space) are treated
+  as `.git`. Hard excludes still apply to `vefkit archive` only; `vefkit scan`
+  keeps looking at these names.
 - Gzip files are scanned inside: `notes.md.gz` with a token in it blocks the
   run like a plain file would. Unpacking stops at `archive.maxFileSize`; a
   larger or corrupt gzip, and any binary file, is archived with a notice that

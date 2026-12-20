@@ -140,6 +140,56 @@ test("archive never plans a protected file, even if a ! re-include reaches the m
   assert.ok(rels.includes("notes/ideas.md"), "ordinary files are still planned");
 });
 
+test(".npmrc, .netrc and keystores are protected even with a ! re-include", () => {
+  write(path.join(notes, ".npmrc"), "//registry: token\n");
+  write(path.join(notes, "app/.netrc"), "machine example\n");
+  write(path.join(notes, "certs/app.keystore"), "store\n");
+  const forced = { ...config, exclude: ["!.npmrc", "!.netrc", "!*.keystore"] };
+  const rels = planArchive(forced)
+    .flatMap((p) => [...p.add, ...p.modify])
+    .map((f) => f.rel);
+
+  assert.ok(!rels.some((r) => r.endsWith(".npmrc")), "no .npmrc is planned");
+  assert.ok(!rels.some((r) => r.endsWith(".netrc")), "no .netrc is planned");
+  assert.ok(!rels.some((r) => r.endsWith(".keystore")), "no keystore is planned");
+  assert.ok(rels.includes("notes/ideas.md"), "ordinary files are still planned");
+});
+
+test(".ssh below a source root is protected, even with a ! re-include", () => {
+  write(path.join(notes, ".ssh/config"), "Host example\n");
+  write(path.join(notes, "nested/.ssh/id_rsa"), "not a real key\n");
+  const forced = { ...config, exclude: ["!.ssh", "!nested/.ssh"] };
+  const rels = planArchive(forced)
+    .flatMap((p) => [...p.add, ...p.modify])
+    .map((f) => f.rel);
+
+  assert.ok(!rels.some((r) => r.includes(".ssh")), "no .ssh entry is planned");
+  assert.ok(rels.includes("notes/ideas.md"), "ordinary files are still planned");
+
+  lines = [];
+  runArchive(config, { verbose: true }, log);
+  assert.ok(lines.some((l) => l.includes("notes/.ssh/") && l.includes("protected (.ssh)")));
+});
+
+test("archive refuses a source whose path contains a .git or .ssh folder", () => {
+  const froms = [
+    path.join(root, "checkout", ".git"),
+    path.join(root, "checkout", ".ssh"),
+    path.join(root, "checkout", ".git."),
+    path.join(root, "checkout", ".git", "hooks"),
+    path.join(root, "home", ".ssh", "keys"),
+  ];
+  for (const from of froms) {
+    write(path.join(from, "config"), "sensitive\n");
+    const bad = { ...config, sources: [{ from, to: "metadata", area: "meta" }] };
+    assert.throws(
+      () => planArchive(bad),
+      (err: Error) => err instanceof ConfigError && /must not contain a \.git or \.ssh folder/.test(err.message),
+      from,
+    );
+  }
+});
+
 test("walkSource protects files by default, without the flag", () => {
   const folder = path.join(root, "walk-default");
   write(path.join(folder, "notes.md"), "notes\n");
